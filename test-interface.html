@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spring AI Image Generator - Test Interface</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #2d3748;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #718096;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .status {
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            font-weight: 500;
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .status.success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 2px solid #9ae6b4;
+        }
+
+        .status.error {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 2px solid #fc8181;
+        }
+
+        .status.info {
+            background: #bee3f8;
+            color: #2c5282;
+            border: 2px solid #90cdf4;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            color: #2d3748;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        textarea, select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result-container {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 16px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .result-image {
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .result-image:hover {
+            transform: scale(1.02);
+        }
+
+        .result-info {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .result-text {
+            color: #2d3748;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            margin-top: 16px;
+        }
+
+        .download-btn:hover {
+            box-shadow: 0 6px 20px rgba(72, 187, 120, 0.4);
+        }
+
+        .cost-warning {
+            background: #fef5e7;
+            border: 2px solid #f9cc6c;
+            color: #744210;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .cost-warning strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 AI Image Generator</h1>
+        <p class="subtitle">Generate stunning images using OpenAI's DALL-E 3</p>
+
+        <div id="status" class="status"></div>
+
+        <div class="cost-warning">
+            <strong>⚠️ Cost Notice</strong>
+            Each image generation costs approximately $0.04 (standard) or $0.08 (HD quality). 
+            Make sure your OpenAI API has sufficient credits before proceeding.
+        </div>
+
+        <form id="imageForm">
+            <div class="form-group">
+                <label for="prompt">Image Description *</label>
+                <textarea 
+                    id="prompt" 
+                    placeholder="Describe the image you want to generate... e.g., 'A serene mountain landscape at sunset with a lake reflection'"
+                    required
+                ></textarea>
+            </div>
+
+            <div class="options-grid">
+                <div class="form-group">
+                    <label for="size">Image Size</label>
+                    <select id="size">
+                        <option value="1024x1024">Square (1024x1024)</option>
+                        <option value="1792x1024">Wide (1792x1024)</option>
+                        <option value="1024x1792">Tall (1024x1792)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="quality">Quality</label>
+                    <select id="quality">
+                        <option value="standard">Standard (~$0.04)</option>
+                        <option value="hd">HD (~$0.08)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="style">Style</label>
+                    <select id="style">
+                        <option value="vivid">Vivid (More dramatic)</option>
+                        <option value="natural">Natural (More realistic)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" id="generateBtn">
+                ✨ Generate Image
+            </button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="color: #667eea; font-weight: 600;">Generating your image...</p>
+            <p style="color: #718096; font-size: 14px; margin-top: 8px;">This may take 10-30 seconds</p>
+        </div>
+
+        <div class="result-container" id="result">
+            <img id="resultImage" class="result-image" alt="Generated Image">
+            
+            <div class="result-info">
+                <div class="result-label">Original Prompt</div>
+                <div class="result-text" id="originalPrompt"></div>
+            </div>
+
+            <div class="result-info">
+                <div class="result-label">Revised Prompt (Used by AI)</div>
+                <div class="result-text" id="revisedPrompt"></div>
+            </div>
+
+            <div class="result-info">
+                <div class="result-label">Generated At</div>
+                <div class="result-text" id="timestamp"></div>
+            </div>
+
+            <button class="download-btn" id="downloadBtn">
+                📥 Download Image
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('imageForm');
+        const status = document.getElementById('status');
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+        const generateBtn = document.getElementById('generateBtn');
+
+        // API endpoint
+        const API_URL = 'http://localhost:8080/api/images/generate';
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Get form values
+            const prompt = document.getElementById('prompt').value.trim();
+            const size = document.getElementById('size').value;
+            const quality = document.getElementById('quality').value;
+            const style = document.getElementById('style').value;
+
+            if (!prompt) {
+                showStatus('Please enter a description for your image', 'error');
+                return;
+            }
+
+            // Hide previous results and status
+            result.style.display = 'none';
+            status.style.display = 'none';
+
+            // Show loading
+            loading.style.display = 'block';
+            generateBtn.disabled = true;
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        prompt,
+                        size,
+                        quality,
+                        style,
+                        n: 1
+                    })
+                });
+
+                loading.style.display = 'none';
+                generateBtn.disabled = false;
+
+                if (!response.ok) {
+                    if (response.status === 0 || !response.status) {
+                        throw new Error('Cannot connect to the API. Make sure the Spring Boot application is running on http://localhost:8080');
+                    }
+                    throw new Error(`API Error: ${response.status} ${response.statusText}`);
+                }
+
+                const data = await response.json();
+
+                // Display the result
+                displayResult(data);
+                showStatus('✅ Image generated successfully!', 'success');
+
+            } catch (error) {
+                loading.style.display = 'none';
+                generateBtn.disabled = false;
+                console.error('Error:', error);
+                showStatus(`❌ Error: ${error.message}`, 'error');
+            }
+        });
+
+        function displayResult(data) {
+            const imageUrl = data.imageUrls[0];
+            
+            document.getElementById('resultImage').src = imageUrl;
+            document.getElementById('originalPrompt').textContent = data.originalPrompt;
+            document.getElementById('revisedPrompt').textContent = data.revisedPrompt || 'Same as original';
+            document.getElementById('timestamp').textContent = new Date(data.created).toLocaleString();
+
+            result.style.display = 'block';
+            result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            // Setup download button
+            document.getElementById('downloadBtn').onclick = () => {
+                window.open(imageUrl, '_blank');
+            };
+        }
+
+        function showStatus(message, type) {
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.style.display = 'block';
+            
+            if (type === 'success') {
+                setTimeout(() => {
+                    status.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        // Check API health on page load
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch('http://localhost:8080/api/images/health');
+                if (response.ok) {
+                    showStatus('🟢 Connected to API - Ready to generate images!', 'success');
+                }
+            } catch (error) {
+                showStatus('⚠️ Cannot connect to API. Make sure the Spring Boot application is running on port 8080.', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

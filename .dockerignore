@@ -1,0 +1,15 @@
+target/
+.git/
+.mvn/
+.vscode/
+.idea/
+*.md
+*.log
+HELP.md
+TESTING_GUIDE.md
+FIX_CLASS_NOT_FOUND.md
+ISSUES_FIXED.md
+SWITCH_TO_STABILITY_AI.md
+URGENT_BILLING_ISSUE.md
+test-api.ps1
+**/*.class

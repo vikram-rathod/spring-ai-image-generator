@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spring AI Image Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --background: #f9fafb;
+            --card-bg: #ffffff;
+            --text-main: #111827;
+            --text-secondary: #6b7280;
+            --border: #e5e7eb;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .main-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            padding: 32px;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        textarea {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 120px;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            background-color: white;
+            cursor: pointer;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 70, 229, 0.3);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-section {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .image-wrapper {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            background: #eee;
+        }
+
+        .image-wrapper img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .image-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+            padding: 16px;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .download-btn {
+            background-color: #10b981;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+        }
+
+        .download-btn:hover {
+            background-color: #059669;
+        }
+
+        .loading-overlay {
+            display: none;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e5e7eb;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+
+        .status-badge.online {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.offline {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>Spring AI Image Generator</h1>
+            <p>Powered by Stability AI (Stable Diffusion) & Spring Boot 3</p>
+            <div style="margin-top: 10px;">
+                <span id="apiStatus" class="status-badge offline">Checking API...</span>
+            </div>
+        </div>
+
+        <div class="main-card">
+            <div class="form-group">
+                <label for="prompt">What would you like to create?</label>
+                <textarea id="prompt"
+                    placeholder="A futuristic cyberpunk city with neon lights and rain, high detail, 8k..."
+                    autofocus></textarea>
+            </div>
+
+
+            <div class="form-group">
+                <div class="settings-grid">
+                    <div>
+                        <label>Size</label>
+                        <select id="size">
+                            <option value="1024x1024">Square (1024x1024)</option>
+                            <option value="1792x1024">Landscape (1792x1024)</option>
+                            <option value="1024x1792">Portrait (1024x1792)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Quality</label>
+                        <select id="quality">
+                            <option value="standard">Standard (Fast)</option>
+                            <option value="hd">HD (High Def)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Style</label>
+                        <select id="style">
+                            <option value="vivid">Vivid</option>
+                            <option value="natural">Natural</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button id="generateBtn" class="generate-btn" onclick="generateImage()">
+                ✨ Generate Image
+            </button>
+
+            <div id="loading" class="loading-overlay">
+                <div class="spinner"></div>
+                <p style="color: var(--text-secondary)">Dreaming up your image... (~15s)</p>
+            </div>
+        </div>
+
+        <div id="result" class="result-section">
+            <div class="main-card">
+                <div class="image-wrapper">
+                    <img id="generatedImage" src="" alt="Generated AI Art">
+                </div>
+                <div class="image-actions">
+                    <div style="font-size: 0.9rem; color: var(--text-secondary)">
+                        <strong>Revised Prompt:</strong> <span id="revisedPromptText">...</span>
+                    </div>
+                    <a id="downloadLink" href="#" target="_blank" class="download-btn">Download HD</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Constants
+        const API_BASE = '/api/images';
+
+        // Check API Status on Load
+        async function checkHealth() {
+            const badge = document.getElementById('apiStatus');
+            try {
+                const res = await fetch(`${API_BASE}/health`);
+                if (res.ok) {
+                    badge.textContent = '● System Online';
+                    badge.className = 'status-badge online';
+                } else {
+                    throw new Error('API Error');
+                }
+            } catch (e) {
+                badge.textContent = '● System Offline';
+                badge.className = 'status-badge offline';
+            }
+        }
+        checkHealth();
+
+        // Generate Image Function
+        async function generateImage() {
+            const prompt = document.getElementById('prompt').value.trim();
+            if (!prompt) {
+                alert('Please enter a description first!');
+                return;
+            }
+
+            const btn = document.getElementById('generateBtn');
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            const promptEl = document.getElementById('revisedPromptText');
+            const imgEl = document.getElementById('generatedImage');
+            const dlLink = document.getElementById('downloadLink');
+
+            // UI Updates
+            btn.disabled = true;
+            btn.innerText = 'Generating...';
+            loading.style.display = 'block';
+            result.style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_BASE}/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        prompt: prompt,
+                        size: document.getElementById('size').value,
+                        quality: document.getElementById('quality').value,
+                        style: document.getElementById('style').value
+                    })
+                });
+
+                if (!response.ok) {
+                    let errorMessage = 'Generation failed';
+                    try {
+                        const errorData = await response.json();
+                        if (errorData && errorData.error) {
+                            errorMessage = errorData.error;
+                        }
+                    } catch (e) {
+                        // Fallback to status text if JSON parsing fails
+                        errorMessage = `Server Error: ${response.status} ${response.statusText}`;
+                    }
+                    throw new Error(errorMessage);
+                }
+
+                const data = await response.json();
+
+                // Success Handling
+                imgEl.src = data.imageUrls[0];
+                promptEl.innerText = data.revisedPrompt || data.originalPrompt;
+                dlLink.href = data.imageUrls[0];
+
+                result.style.display = 'block';
+
+                // Scroll to result
+                result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            } catch (error) {
+                alert('Error generating image: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = '✨ Generate Image';
+                loading.style.display = 'none';
+            }
+        }
+    </script>
+
+</body>
+
+</html>
